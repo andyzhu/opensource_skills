@@ -1,0 +1,44 @@
+stages:
+  - lint
+  - test
+  - self-audit
+
+default:
+  image: python:3.12-slim
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:
+  stage: lint
+  script:
+    - pip install ruff
+    - ruff check skills/oss-audit/scripts/ tests/
+
+test:
+  stage: test
+  needs: [lint]
+  script:
+    - pip install pytest
+    - pytest tests/ -v
+
+self-audit:
+  stage: self-audit
+  needs: [test]
+  script:
+    - python skills/oss-audit/scripts/check_files.py .
+    - python skills/oss-audit/scripts/detect_manifests.py .
+    - python skills/oss-audit/scripts/scan_vulnerabilities.py . --check-freshness
+    - python skills/oss-audit/scripts/check_files.py . --assert-score 90
+
+# Weekly snapshot freshness check
+osv-freshness:
+  stage: self-audit
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - python skills/oss-audit/scripts/scan_vulnerabilities.py . --check-freshness --strict
