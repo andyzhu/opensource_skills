@@ -69,14 +69,32 @@ def main() -> None:
 
     i = 0
     while i < len(args):
-        if args[i] == "--assert-score" and i + 1 < len(args):
-            assert_score = int(args[i + 1])
+        if args[i] == "--assert-score":
+            if i + 1 >= len(args):
+                print("error: --assert-score requires an integer argument", file=sys.stderr)
+                sys.exit(1)
+            try:
+                assert_score = int(args[i + 1])
+            except ValueError:
+                print(
+                    f"error: --assert-score value must be an integer, got: {args[i + 1]!r}",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
             i += 2
         else:
             repo_path_str = args[i]
             i += 1
 
     repo_path = Path(repo_path_str).resolve()
+
+    if not repo_path.is_dir():
+        print(
+            f"error: repo path does not exist or is not a directory: {repo_path}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     results = check_files(repo_path)
 
     if assert_score is not None:

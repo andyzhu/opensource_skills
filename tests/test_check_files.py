@@ -62,3 +62,32 @@ def test_score_empty_repo_below_60(tmp_path):
 def test_output_is_json_serializable(tmp_path):
     results = cf.check_files(tmp_path)
     json.dumps(results)  # must not raise
+
+
+import subprocess
+
+
+def test_assert_score_fails_below_threshold(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__).parent.parent / "skills" / "oss-audit" / "scripts" / "check_files.py"),
+         "--assert-score", "100", str(tmp_path)],
+        capture_output=True, text=True
+    )
+    assert result.returncode == 1
+    assert "SELF-AUDIT FAILED" in result.stderr
+
+
+def test_assert_score_passes_above_threshold(tmp_path):
+    for f in ["LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
+              "README.md", "CHANGELOG.md", "CODEOWNERS", ".gitignore"]:
+        (tmp_path / f).write_text("x")
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "docs").mkdir()
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__).parent.parent / "skills" / "oss-audit" / "scripts" / "check_files.py"),
+         "--assert-score", "100", str(tmp_path)],
+        capture_output=True, text=True
+    )
+    assert result.returncode == 0
+    assert "Self-audit passed" in result.stdout
