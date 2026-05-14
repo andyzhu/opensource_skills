@@ -1,0 +1,23 @@
+# CODEOWNERS
+# Each line is a file pattern followed by one or more owners.
+# Owners are automatically requested for review on PRs touching their files.
+# Replace @maintainers with your actual GitHub/GitLab team or usernames.
+#
+# 每行为文件匹配模式和一个或多个所有者。
+# 当 PR 涉及相应文件时，所有者将自动被请求审查。
+# 请将 @maintainers 替换为实际的 GitHub/GitLab 团队或用户名。
+
+# Global owners — all files
+* @maintainers
+
+# Skill and scripts — require domain expertise
+/skills/ @maintainers
+
+# Security-sensitive files
+/SECURITY.md @maintainers
+/skills/oss-audit/scripts/scan_vulnerabilities.py @maintainers
+/skills/oss-audit/scripts/data/osv-snapshot.json @maintainers
+
+# CI pipelines
+/.github/workflows/ @maintainers
+/.gitlab/ci/ @maintainers

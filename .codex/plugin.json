@@ -1,0 +1,16 @@
+{
+  "name": "oss-audit",
+  "version": "0.1.0",
+  "description": "Scan any git repository against open-source standards: license compliance, security, governance, architecture, documentation, and maintenance. Supports English and Chinese output.",
+  "author": "andy zhu",
+  "license": "Apache-2.0",
+  "skills": [
+    {
+      "name": "oss-audit",
+      "path": "skills/oss-audit"
+    }
+  ],
+  "requirements": {
+    "python": ">=3.10"
+  }
+}
