@@ -25,23 +25,78 @@ Scan any git repository against open-source standards — license compliance, se
 
 ## Installation | 安装
 
-### Claude Code
+There are two ways to use this — **install the plugin** (permanent, survives across sessions) or **load the skill for one session** (useful for testing or one-off audits).
 
-```bash
-claude plugins install opensource_skills
+有两种使用方式——**安装插件**（永久，跨会话有效）或**临时加载 Skill**（适合测试或一次性审计）。
+
+---
+
+### Option A: Install the Plugin (Permanent) | 安装插件（永久）
+
+#### Claude Code
+
+Run these two commands inside a Claude Code session:
+
+```
+# Step 1: Register this repo as a plugin marketplace (once per machine)
+/plugin marketplace add git@gitlab.zhejianglab.com:research-center-for-high-efficiency-computing-infrastructure/nhds/ai-assist/opensource_skills.git
+
+# Step 2: Install the oss-audit skill from it
+/plugin install oss-audit@opensource_skills
 ```
 
-### Gemini CLI
+After installation the skill is available in every future session — no extra flags needed.
+
+安装后技能在所有后续会话中均可使用，无需额外参数。
+
+#### Gemini CLI / Codex CLI
+
+Both support a similar plugin directory mechanism — check their respective documentation for the exact marketplace/install commands. The plugin manifests (`.gemini/plugin.json`, `.codex/plugin.json`) are already configured.
+
+两者均支持类似的插件目录机制，请查阅各自文档获取精确的安装命令。插件配置文件（`.gemini/plugin.json`、`.codex/plugin.json`）已就绪。
+
+---
+
+### Option B: Load for One Session | 临时加载（单次会话）
+
+No installation required — clone the repo and point your CLI at it:
+
+无需安装，克隆仓库后直接指定插件目录：
 
 ```bash
-gemini plugins install opensource_skills
+# Clone once
+git clone git@gitlab.zhejianglab.com:research-center-for-high-efficiency-computing-infrastructure/nhds/ai-assist/opensource_skills.git ~/plugins/opensource_skills
+
+# Claude Code
+claude --plugin-dir ~/plugins/opensource_skills
+
+# Gemini CLI
+gemini --plugin-dir ~/plugins/opensource_skills
+
+# Codex CLI
+codex --plugin-dir ~/plugins/opensource_skills
 ```
 
-### Codex CLI
+This is also the recommended approach for development and testing against new repos.
+
+这也是针对新仓库进行开发和测试的推荐方式。
+
+---
+
+### Option C: Skill-Only Integration | 仅集成 Skill（嵌入已有插件）
+
+If you already have a plugin and want to add just the `oss-audit` skill to it:
+
+如果您已有插件，只需将 `oss-audit` skill 加入其中：
 
 ```bash
-codex plugins install opensource_skills
+# Copy the skill directory into your existing plugin
+cp -r skills/oss-audit /path/to/your-existing-plugin/skills/
 ```
+
+The skill is self-contained — it brings its own scripts, references, and OSV snapshot.
+
+该 Skill 自包含，携带自身脚本、参考文件及 OSV 快照。
 
 ---
 
@@ -121,7 +176,7 @@ Dependency vulnerability scanning uses a **bundled OSV snapshot** (HIGH + CRITIC
 
 依赖漏洞扫描使用**捆绑的 OSV 快照**（仅涵盖高危/严重级别），扫描过程不发起网络请求。
 
-> Snapshot covers: npm, PyPI, Go, crates.io, Maven, RubyGems (~4,400 entries, ~2.9 MB)
+> Snapshot covers: npm, PyPI, Go, crates.io, Maven, RubyGems (~18,800 entries)
 >
 > For comprehensive scanning use: [osv-scanner](https://github.com/google/osv-scanner), [Snyk](https://snyk.io), or [Dependabot](https://docs.github.com/en/code-security/dependabot).
 
