@@ -2,12 +2,10 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 SCRIPTS = Path(__file__).parent.parent / "skills" / "oss-audit" / "scripts"
 SNAPSHOT = SCRIPTS / "data" / "osv-snapshot.json"
 sys.path.insert(0, str(SCRIPTS))
-import scan_vulnerabilities as sv
+import scan_vulnerabilities as sv  # noqa: E402
 
 
 def test_version_in_range_vulnerable():

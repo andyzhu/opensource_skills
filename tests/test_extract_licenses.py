@@ -2,10 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "oss-audit" / "scripts"))
-import extract_licenses as el
+import extract_licenses as el  # noqa: E402
 
 
 def test_classify_permissive():

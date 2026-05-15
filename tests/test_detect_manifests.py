@@ -2,10 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills" / "oss-audit" / "scripts"))
-import detect_manifests as dm
+import detect_manifests as dm  # noqa: E402
 
 
 def test_detects_npm(tmp_path):
