@@ -25,17 +25,37 @@ Scan any git repository against open-source standards — license compliance, se
 
 ## Installation | 安装
 
-There are two ways to use this — **install the plugin** (permanent, survives across sessions) or **load the skill for one session** (useful for testing or one-off audits).
+Four ways to use this — pick the one that fits your situation.
 
-有两种使用方式——**安装插件**（永久，跨会话有效）或**临时加载 Skill**（适合测试或一次性审计）。
+有四种使用方式，请根据实际情况选择。
 
 ---
 
-### Option A: Install the Plugin (Permanent) | 安装插件（永久）
+### Option A: One command via npx (public GitHub mirror) | npx 一键安装（公开 GitHub 镜像）
 
-#### Claude Code
+The fastest path if the repo is publicly accessible on GitHub:
 
-Run these two commands inside a Claude Code session:
+如果仓库已在 GitHub 上公开，这是最快的方式：
+
+```bash
+npx skills add https://github.com/your-org/opensource_skills --skill oss-audit
+```
+
+This installs the skill into your Claude Code configuration without cloning the full repo.
+
+此方式无需克隆完整仓库，直接将 Skill 安装到 Claude Code 配置中。
+
+> **Note:** Replace `your-org` with the actual GitHub organisation or user that hosts the mirror.
+>
+> **注意：** 将 `your-org` 替换为托管镜像的实际 GitHub 组织或用户名。
+
+---
+
+### Option B: Install as a Claude Code plugin (self-hosted / private GitLab) | 安装为 Claude Code 插件（自托管 / 私有 GitLab）
+
+Permanent install that survives across sessions. Run these two commands inside a Claude Code session:
+
+永久安装，跨会话有效。在 Claude Code 会话中执行以下两条命令：
 
 ```
 # Step 1: Register this repo as a plugin marketplace (once per machine)
@@ -57,7 +77,7 @@ Both support a similar plugin directory mechanism — check their respective doc
 
 ---
 
-### Option B: Load for One Session | 临时加载（单次会话）
+### Option C: Load for one session (dev / testing) | 临时加载（单次会话，适合开发与测试）
 
 No installation required — clone the repo and point your CLI at it:
 
@@ -83,7 +103,7 @@ This is also the recommended approach for development and testing against new re
 
 ---
 
-### Option C: Skill-Only Integration | 仅集成 Skill（嵌入已有插件）
+### Option D: Skill-only integration (embed into an existing plugin) | 仅集成 Skill（嵌入已有插件）
 
 If you already have a plugin and want to add just the `oss-audit` skill to it:
 
