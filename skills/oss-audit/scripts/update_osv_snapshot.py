@@ -28,22 +28,36 @@ TARGET_SEVERITIES = {"HIGH", "CRITICAL"}
 
 
 def _extract_severity(vuln: dict) -> str:
-    for sev in vuln.get("severity", []):
-        score = str(sev.get("score", "")).upper()
-        if "CRITICAL" in score:
-            return "CRITICAL"
-        if "HIGH" in score:
-            return "HIGH"
+    # 1. database_specific.severity — plain string set by the advisory database
+    db = vuln.get("database_specific", {})
+    sev = str(db.get("severity", "")).upper()
+    if sev == "CRITICAL":
+        return "CRITICAL"
+    if sev == "HIGH":
+        return "HIGH"
+
+    # 2. Top-level severity[].score is a CVSS vector, not a word.
+    #    Parse the numeric base score from database_specific.cvss if present.
+    cvss = db.get("cvss", {})
+    if isinstance(cvss, dict):
+        base = cvss.get("Score") or cvss.get("score") or cvss.get("baseScore")
+        try:
+            if float(base) >= 9.0:
+                return "CRITICAL"
+            if float(base) >= 7.0:
+                return "HIGH"
+        except (TypeError, ValueError):
+            pass
+
+    # 3. Fall back: scan affected[].database_specific.severity
     for affected in vuln.get("affected", []):
-        for sev in affected.get("severity", []):
-            try:
-                score_val = float(sev.get("score", 0))
-                if score_val >= 9.0:
-                    return "CRITICAL"
-                if score_val >= 7.0:
-                    return "HIGH"
-            except (ValueError, TypeError):
-                pass
+        adb = affected.get("database_specific", {})
+        asev = str(adb.get("severity", "")).upper()
+        if asev == "CRITICAL":
+            return "CRITICAL"
+        if asev == "HIGH":
+            return "HIGH"
+
     return "UNKNOWN"
 
 
@@ -78,7 +92,8 @@ def fetch_ecosystem(ecosystem_key: str, ecosystem_label: str) -> list[dict]:
 
                 ranges: list[dict] = []
                 for r in affected.get("ranges", []):
-                    if r.get("type") != "SEMVER":
+                    # Accept SEMVER (Go, crates.io, npm) and ECOSYSTEM (PyPI, Maven, RubyGems)
+                    if r.get("type") not in ("SEMVER", "ECOSYSTEM"):
                         continue
                     intro, fixed = "", None
                     for ev in r.get("events", []):
