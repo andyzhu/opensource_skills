@@ -4,7 +4,10 @@ stages:
   - self-audit
 
 default:
-  image: python:3.12-slim
+  # Using Huawei Cloud SWR mirror — Docker Hub is often inaccessible in China.
+  # If this registry is unavailable in your environment, replace with your own mirror,
+  # e.g. your-registry.example.com/library/python:3.13-slim-bullseye
+  image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/python:3.13-slim-bullseye
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
