@@ -71,7 +71,7 @@ Permanent install that survives across sessions. Run these two commands inside a
 
 ```
 # Step 1: Register this repo as a plugin marketplace (once per machine)
-/plugin marketplace add git@gitlab.zhejianglab.com:research-center-for-high-efficiency-computing-infrastructure/nhds/ai-assist/opensource_skills.git
+/plugin marketplace add git@your-gitlab.example.com:your-group/opensource_skills.git
 
 # Step 2: Install the oss-audit skill from it
 /plugin install oss-audit@opensource_skills
@@ -97,7 +97,7 @@ No installation required — clone the repo and point your CLI at it:
 
 ```bash
 # Clone once
-git clone git@gitlab.zhejianglab.com:research-center-for-high-efficiency-computing-infrastructure/nhds/ai-assist/opensource_skills.git ~/plugins/opensource_skills
+git clone git@your-gitlab.example.com:your-group/opensource_skills.git ~/plugins/opensource_skills
 
 # Claude Code
 claude --plugin-dir ~/plugins/opensource_skills
