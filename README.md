@@ -134,7 +134,11 @@ The skill is self-contained — it brings its own scripts, references, and OSV s
 
 ## Usage | 使用方法
 
-### Basic scan | 基础扫描
+> All prompts below run the same **6-phase full audit** (license, security, maintenance, architecture, documentation, governance). Flags like `--report` and `--lang` only change **output format and destination** — they never reduce or skip phases.
+>
+> 以下所有提示词均运行相同的**6 阶段完整审计**（许可证、安全、维护性、架构、文档、治理）。`--report`、`--lang` 等标志仅改变**输出格式和目标**，不会减少或跳过任何阶段。
+
+### Full compliance scan — print to terminal | 完整合规扫描（输出到终端）
 
 ```
 # English output (default)
@@ -150,11 +154,15 @@ scan this repo for open source compliance
 audit open source standards at /path/to/repo
 ```
 
-### Generate a full report | 生成完整报告
+### Full compliance scan — save report to file | 完整合规扫描（结果保存到文件）
 
 ```
 run an OSS audit --report
 ```
+
+> Same 6-phase audit as above. `--report` writes the results to `oss-audit-report.md` in the target repo instead of printing to terminal. It does **not** trigger a different or more complete scan than running without `--report`.
+>
+> 与上方相同的 6 阶段审计。`--report` 将结果写入目标仓库的 `oss-audit-report.md`，而非输出到终端。它**不会**触发与不带 `--report` 时不同或更完整的扫描。
 
 ### With org-specific requirements | 包含组织自定义要求
 

@@ -2,11 +2,13 @@
 name: oss-audit
 description: >
   This skill should be used when the user asks to "audit this repo", "scan for open-source compliance",
-  "check if this project meets OSS standards", "run oss-audit", "check licenses", "check for CVEs",
-  "does this repo meet open-source best practices", "生成开源合规报告", "检查开源规范", "扫描许可证",
+  "check if this project meets OSS standards", "run oss-audit", "run an OSS audit", "check for CVEs",
+  "does this repo meet open-source best practices", "生成开源合规报告", "检查开源规范",
+  "对仓库进行开源审计", "运行开源合规扫描",
   or asks about the open-source health or compliance of a git repository.
-  Produces a bilingual (EN + ZH) structured audit report covering license compliance, security,
-  maintenance, architecture, documentation, and governance. Supports Claude Code, Gemini CLI,
+  Always runs all 6 audit phases (license, security, maintenance, architecture, documentation, governance).
+  Flags like --report or --lang only control output format and destination — never scan scope.
+  Produces a bilingual (EN + ZH) structured audit report. Supports Claude Code, Gemini CLI,
   and Codex CLI.
 version: 0.1.0
 ---
@@ -31,6 +33,10 @@ Audit any git repository against open-source standards. Output a bilingual struc
 - `--report`: save as `oss-audit-report.md` in the target repo
 - `--lang zh`: Chinese output only | `--lang en`: English output only
 - `--assert-score 90`: exit 1 if score < 90 (CI gate)
+
+**Important: all flags above control output only — they never reduce or skip phases. Every invocation always runs all 6 phases (Phases 1–6). A new invocation with `--report` is a fresh full audit, not a re-format of a prior run's results.**
+
+**重要：以上所有标志仅控制输出，绝不减少或跳过阶段。每次调用均完整执行全部 6 个阶段（阶段 1–6）。带 `--report` 的新调用是全新的完整审计，而非对先前运行结果的重新格式化。**
 
 ---
 
@@ -154,6 +160,10 @@ Using all collected data, compute findings and score:
 
 ### Phase 6: Generate Report | 生成报告
 
+> **Scope guarantee:** this phase runs only after Phases 1–5 have all completed. The `--report` flag changes where output goes, not what was audited. Never skip or abbreviate phases based on flags or prior session context.
+>
+> **范围保证：** 本阶段仅在第 1–5 阶段全部完成后运行。`--report` 标志仅改变输出目标，不影响审计范围。绝不因标志或先前会话上下文而跳过或缩减阶段。
+
 Use `references/report-template.md` as the structure for the output.
 使用 `references/report-template.md` 作为输出结构。
 
@@ -177,19 +187,22 @@ And indicate failure clearly. (In CI the calling script exits 1 via `check_files
 
 ## Key Rules | 关键规则
 
-1. **No network calls during scan** — all data comes from local files and the bundled OSV snapshot. The `update_osv_snapshot.py` script is for maintainers only and must not be called during a scan.
+1. **Every invocation is a fresh full audit** — prior scan results in the same session do not count. Run all 6 phases from scratch every time, regardless of flags or earlier context.
+   **每次调用均为全新完整审计** — 同一会话中的先前扫描结果不算数。无论标志或先前上下文如何，每次均从头运行全部 6 个阶段。
+
+2. **No network calls during scan** — all data comes from local files and the bundled OSV snapshot. The `update_osv_snapshot.py` script is for maintainers only and must not be called during a scan.
    **扫描期间不发起网络请求** — 所有数据来自本地文件和捆绑的 OSV 快照。`update_osv_snapshot.py` 仅供维护者使用，扫描期间不得调用。
 
-2. **Findings are data, not errors** — a repo with many findings still produces a complete report. Never abort a scan due to findings.
+3. **Findings are data, not errors** — a repo with many findings still produces a complete report. Never abort a scan due to findings.
    **发现项是数据，不是错误** — 有大量发现项的仓库仍会生成完整报告，不要因发现项而中止扫描。
 
-3. **Scripts exit 0 always** (except `--assert-score` failure and invalid arguments). If a script exits non-zero unexpectedly, report it as a scan error and continue with other phases.
+4. **Scripts exit 0 always** (except `--assert-score` failure and invalid arguments). If a script exits non-zero unexpectedly, report it as a scan error and continue with other phases.
    **脚本始终以退出码 0 退出**（`--assert-score` 失败和无效参数除外）。若脚本意外以非 0 退出，报告为扫描错误并继续执行其他阶段。
 
-4. **Python stdlib only** — all scripts use only Python standard library. No pip install required.
+5. **Python stdlib only** — all scripts use only Python standard library. No pip install required.
    **仅使用 Python 标准库** — 所有脚本仅使用 Python 标准库，无需 pip install。
 
-5. **OSV freshness** — if the snapshot is > 180 days old, add a MEDIUM finding: "OSV snapshot is stale — vulnerability data may be outdated."
+6. **OSV freshness** — if the snapshot is > 180 days old, add a MEDIUM finding: "OSV snapshot is stale — vulnerability data may be outdated."
    **OSV 新鲜度** — 若快照超过 180 天，添加一条 MEDIUM 发现项："OSV 快照已过期 — 漏洞数据可能不准确"。
 
 ---
@@ -232,7 +245,8 @@ Load these as needed during the audit:
 "Audit /home/user/my-project"
 "审计 /home/user/my-project"
 
-# Save report as markdown
+# Full 6-phase audit, save report as markdown (same scope as above, different output destination)
+"run an OSS audit --report"
 "Audit this repo and save the report"
 "审计并保存报告"
 
