@@ -9,6 +9,18 @@ Scan any git repository against open-source standards — license compliance, se
 
 ---
 
+## Skills in this plugin | 插件技能列表
+
+| Skill | Description 描述 | Install 安装 |
+|-------|-----------------|-------------|
+| [`oss-audit`](#usage--使用方法) | Scan any repo for open-source compliance across license, security, governance, architecture, docs, and maintenance. 扫描仓库的许可证、安全、治理、架构、文档与可维护性合规性。 | `/plugin install oss-audit@opensource_skills` |
+
+> More skills coming. To contribute a new skill, see [CONTRIBUTING.md](CONTRIBUTING.md).
+>
+> 更多技能持续更新中。如需贡献新技能，请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+---
+
 ## What It Checks | 检查内容
 
 | Domain 域 | Checks 检查项 | Max Score 满分 |
