@@ -37,98 +37,86 @@ Scan any git repository against open-source standards — license compliance, se
 
 ## Installation | 安装
 
-Four ways to use this — pick the one that fits your situation.
-
-有四种使用方式，请根据实际情况选择。
+Two ways to install — **as a plugin** (registers the whole repo with the agent) or **as a skill** (installs just the `oss-audit` skill files).
 
 ---
 
-### Option A: One command via npx (public GitHub mirror) | npx 一键安装（公开 GitHub 镜像）
+### Option A: Install as a Claude Code plugin | 安装为 Claude Code 插件
 
-The fastest path if the repo is publicly accessible on GitHub:
+Registers the repo as a plugin source and makes the skill permanently available across all sessions.
 
-如果仓库已在 GitHub 上公开，这是最快的方式：
-
-```bash
-npx skills add https://github.com/your-org/opensource_skills --skill oss-audit
-```
-
-This installs the skill into your Claude Code configuration without cloning the full repo.
-
-此方式无需克隆完整仓库，直接将 Skill 安装到 Claude Code 配置中。
-
-> **Note:** Replace `your-org` with the actual GitHub organisation or user that hosts the mirror.
->
-> **注意：** 将 `your-org` 替换为托管镜像的实际 GitHub 组织或用户名。
-
----
-
-### Option B: Install as a Claude Code plugin (self-hosted / private GitLab) | 安装为 Claude Code 插件（自托管 / 私有 GitLab）
-
-Permanent install that survives across sessions. Run these two commands inside a Claude Code session:
-
-永久安装，跨会话有效。在 Claude Code 会话中执行以下两条命令：
+Run these two commands inside a Claude Code session:
 
 ```
-# Step 1: Register this repo as a plugin marketplace (once per machine)
-/plugin marketplace add git@your-gitlab.example.com:your-group/opensource_skills.git
+# Register the GitHub repo once per machine
+/plugin marketplace add https://github.com/andyzhu/opensource_skills
 
-# Step 2: Install the oss-audit skill from it
+# Install the oss-audit skill
 /plugin install oss-audit@opensource_skills
 ```
 
-After installation the skill is available in every future session — no extra flags needed.
+After installation the skill is available in every future Claude Code session automatically.
 
-安装后技能在所有后续会话中均可使用，无需额外参数。
+安装后技能在所有后续 Claude Code 会话中自动生效，无需额外参数。
 
-#### Gemini CLI / Codex CLI
-
-Both support a similar plugin directory mechanism — check their respective documentation for the exact marketplace/install commands. The plugin manifests (`.gemini/plugin.json`, `.codex/plugin.json`) are already configured.
-
-两者均支持类似的插件目录机制，请查阅各自文档获取精确的安装命令。插件配置文件（`.gemini/plugin.json`、`.codex/plugin.json`）已就绪。
+> **Codex CLI and Gemini CLI** use different plugin installation mechanisms. Refer to the
+> [Codex CLI documentation](https://github.com/openai/codex) and
+> [Gemini CLI documentation](https://github.com/google-gemini/gemini-cli) for their respective
+> plugin setup commands.
 
 ---
 
-### Option C: Load for one session (dev / testing) | 临时加载（单次会话，适合开发与测试）
+### Option B: Install as a skill | 安装为独立 Skill
 
-No installation required — clone the repo and point your CLI at it:
+Installs just the `oss-audit` skill files into your agent's skills directory — no plugin registration needed. Use `npx skills` for automatic placement or copy manually.
 
-无需安装，克隆仓库后直接指定插件目录：
+#### Via `npx skills` — global (all projects) | npx skills 全局安装
+
+```bash
+npx skills add andyzhu/opensource_skills --skill oss-audit -g
+```
+
+The `-g` flag installs to the user-level skills directory (`~/.claude/skills/` for Claude Code, equivalent paths for other agents) so the skill is available in every project on this machine.
+
+#### Via `npx skills` — project-level (this project only) | npx skills 项目级安装
+
+Run inside your project directory:
+
+```bash
+npx skills add andyzhu/opensource_skills --skill oss-audit
+```
+
+This places the skill into `.claude/skills/` (and equivalent directories for other agents) and records the install in `skills-lock.json` for reproducible team setups. To restore on another machine:
+
+```bash
+npx skills experimental_install
+```
+
+#### Manual install — global | 手动安装（全局）
 
 ```bash
 # Clone once
-git clone git@your-gitlab.example.com:your-group/opensource_skills.git ~/plugins/opensource_skills
+git clone https://github.com/andyzhu/opensource_skills.git /tmp/oss_source
 
-# Claude Code
-claude --plugin-dir ~/plugins/opensource_skills
+# Claude Code — macOS / Linux
+cp -r /tmp/oss_source/skills/oss-audit ~/.claude/skills/
 
-# Gemini CLI
-gemini --plugin-dir ~/plugins/opensource_skills
-
-# Codex CLI
-codex --plugin-dir ~/plugins/opensource_skills
+# Claude Code — Windows (PowerShell)
+Copy-Item -Recurse /tmp/oss_source/skills/oss-audit "$env:USERPROFILE\.claude\skills\"
 ```
 
-This is also the recommended approach for development and testing against new repos.
+For Codex CLI and Gemini CLI global paths, check their respective documentation.
 
-这也是针对新仓库进行开发和测试的推荐方式。
-
----
-
-### Option D: Skill-only integration (embed into an existing plugin) | 仅集成 Skill（嵌入已有插件）
-
-If you already have a plugin and want to add just the `oss-audit` skill to it:
-
-如果您已有插件，只需将 `oss-audit` skill 加入其中：
+#### Manual install — project-local | 手动安装（项目本地）
 
 ```bash
-# Copy the skill directory into your existing plugin
-cp -r skills/oss-audit /path/to/your-existing-plugin/skills/
+mkdir -p .claude/skills
+cp -r /tmp/oss_source/skills/oss-audit .claude/skills/
 ```
 
-The skill is self-contained — it brings its own scripts, references, and OSV snapshot.
+The skill is self-contained — it brings its own scripts, references, and OSV snapshot. No additional dependencies needed.
 
-该 Skill 自包含，携带自身脚本、参考文件及 OSV 快照。
+该 Skill 自包含，携带自身脚本、参考文件及 OSV 快照，无需额外安装依赖。
 
 ---
 
